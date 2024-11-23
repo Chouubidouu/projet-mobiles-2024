@@ -10,10 +10,14 @@ interface AnimalDao {
     @Query("SELECT * FROM animal")
     fun getAllAnimaux(): Flow<List<Animal>>
 
+    @Query("SELECT * FROM animal WHERE nom= :nom") //recherche par le nom
+    fun getAnimalName(nom: String): Flow<Animal>
+
     @Insert
     fun insert(animal: Animal)
 
     @Delete
     fun delete(animal: Animal)
+
 }
 
