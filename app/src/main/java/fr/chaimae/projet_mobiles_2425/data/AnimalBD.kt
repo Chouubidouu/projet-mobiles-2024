@@ -1,9 +1,11 @@
 package fr.chaimae.projet_mobiles_2425.data
 
 import android.content.Context
+import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
+@Database(entities = [Animal::class], version = 1)
 abstract class AnimalBD : RoomDatabase(){
 
     abstract fun myDao(): AnimalDao
