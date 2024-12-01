@@ -17,7 +17,7 @@ interface AnimalDao {
     fun getAnimalName(nom: String): Flow<Animal>
 
     @Insert
-    fun insert(animal: Animal)
+    suspend fun insert(animal: Animal)
 
     @Delete
     fun delete(animal: Animal)
