@@ -20,7 +20,9 @@ interface AnimalDao {
     suspend fun insert(animal: Animal)
 
     @Delete
-    fun delete(animal: Animal)
+    suspend fun delete(animal: Animal)
 
+    @Delete
+    suspend fun deleteMultiple(animals: List<Animal>)
 }
 

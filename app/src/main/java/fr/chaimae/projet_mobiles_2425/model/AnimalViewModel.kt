@@ -28,4 +28,8 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     fun supprimer(animal: Animal)= viewModelScope.launch{
         dao.delete(animal)
     }
+
+    fun supprimerPlusieurs(animals : List<Animal>) = viewModelScope.launch {
+        dao.deleteMultiple(animals)
+    }
 }

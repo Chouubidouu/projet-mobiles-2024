@@ -3,6 +3,8 @@ package fr.chaimae.projet_mobiles_2425
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import java.util.Calendar
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -34,6 +37,7 @@ import androidx.navigation.compose.rememberNavController
 import fr.chaimae.projet_mobiles_2425.data.Animal
 import fr.chaimae.projet_mobiles_2425.model.AnimalViewModel
 import fr.chaimae.projet_mobiles_2425.ui.theme.Projet_mobiles_2425Theme
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,7 +75,9 @@ fun AppTopBar() {
     TopAppBar(
         title = { Text("Animaux Domestiques",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             fontSize = 30.sp,
             textAlign = TextAlign.Center)
         },
@@ -107,22 +113,6 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
-    val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            text = "Liste des Animaux",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-        )
-
-        LazyColumn {
-            items(animals) { animal -> AnimalItem(animal) }
-        }
-    }
-}
-
-@Composable
 fun AnimalItem(animal: Animal) {
     Text(
         text = "Prénom : ${animal.nom} \nespèce : ${animal.espece} \ngenre : ${animal.genre}\nNée le : ${animal.date}",
@@ -131,161 +121,287 @@ fun AnimalItem(animal: Animal) {
 }
 
 @Composable
-fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: NavController) {
-    var nom by remember { mutableStateOf("") }
-    var espece by remember { mutableStateOf("") }
-    var especePerso by remember { mutableStateOf("") }
-    var genre by remember { mutableStateOf("") }
-
-    var expandedEspece by remember { mutableStateOf(false) } // Contrôle de l'affichage du menu déroulant
-
-    var expandedGenre by remember { mutableStateOf(false) }
-    var datedeNaissance by remember { mutableStateOf("") }
-
-
-    val context = LocalContext.current
-    val calendar = Calendar.getInstance()
-
-    val optionsEspece = listOf("Chat", "Chien", "Hamster", "Poisson", "autre")
-    val optionsGenre = listOf("Mâle", "Femelle")
+fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
+    val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
+    var demandeSupprimer by remember { mutableStateOf(false) }
+    var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", espece = "", genre = "")) }
+    var animauxASupprimer by remember { mutableStateOf(mutableSetOf<Animal>()) } // selectionner plusieurs animaux
+    var selectionMode by remember { mutableStateOf(false) } // mode de selection
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(16.dp)
     ) {
-        // Champ texte pour le nom
-        OutlinedTextField(
-            value = nom,
-            onValueChange = { nom = it },
-            label = { Text("Nom") },
-            singleLine = true, // Limite la saisie à une seule ligne
-            modifier = Modifier.fillMaxWidth()
+        Text(
+            text = "Liste des Animaux",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp)
         )
 
-        // Menu déroulant pour l'espèce
-        Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = { expandedEspece = true }, // Ouvrir le menu
-                modifier = Modifier.fillMaxWidth()
+        // Boutons pour la sélection et la suppression
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(
+                onClick = { selectionMode = !selectionMode },
+                modifier = Modifier.weight(1f)
             ) {
-                Text(if (espece.isEmpty()) "Sélectionnez une espèce" else espece)
+                Text(if (selectionMode) "Annuler sélection" else "Sélectionner")
             }
-            DropdownMenu(
-                expanded = expandedEspece,
-                onDismissRequest = { expandedEspece = false } // Fermer le menu
+
+            Button(
+                onClick = {
+                    viewModel.supprimerPlusieurs(animauxASupprimer.toList())
+                    animauxASupprimer.clear()
+                    selectionMode = false
+                },
+                enabled = animauxASupprimer.isNotEmpty(),
+                modifier = Modifier.weight(1f)
             ) {
-                optionsEspece.forEach { option ->
-                    DropdownMenuItem(
-                        onClick = {
-                            espece = option // Met à jour l'option sélectionnée
-                            expandedEspece = false // Ferme le menu
-                        },
-                        text = {
-                            Text(option) // Texte de l'option
+                Text("Supprimer")
+            }
+        }
+        //fin
+
+
+        LazyColumn {
+            items(animals) { animal ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = selectionMode) {
+                            if(animauxASupprimer.contains(animal)){
+                                animauxASupprimer.remove(animal)
+                            }else{
+                                animauxASupprimer.add(animal)
+                            }
+                            //animalASupprimer = animal
+                            //demandeSupprimer = true
                         }
-                    )
+                        .background(
+                            if (animauxASupprimer.contains(animal)) Color.LightGray else Color.Transparent
+                        )
+                        .padding(8.dp)
+
+                ) {
+//                    Checkbox(
+//                        checked = animauxASupprimer.contains(animal),
+//                        onCheckedChange = { isChecked ->
+//                            if (isChecked) {
+//                                animauxASupprimer.add(animal)
+//                            } else {
+//                                animauxASupprimer.remove(animal)
+//                            }
+//                        }
+//                    )
+                    AnimalItem(animal)
                 }
             }
         }
-        if(espece == "autre"){
+
+        Button(
+            onClick = {
+                viewModel.supprimerPlusieurs(animauxASupprimer.toList())
+                animauxASupprimer.clear()
+                selectionMode = false
+            },
+            enabled = animauxASupprimer.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Supprimer les animaux sélectionnés")
+        }
+
+        // Afficher la boîte de dialogue de confirmation si demandé
+        if (demandeSupprimer) {
+            AlertDialog(
+                onDismissRequest = { demandeSupprimer = false }, // Fermer la boîte
+                title = { Text("Confirmer la suppression") },
+                text = {
+                    Text("Êtes-vous sûr de vouloir supprimer l'animal '${animalASupprimer.nom}' ?")
+                },
+                confirmButton = {
+                    Button(onClick = {
+                        viewModel.supprimer(animalASupprimer) // Supprime l'animal
+                        demandeSupprimer = false // Ferme la boîte
+                    }) {
+                        Text("Supprimer")
+                    }
+                },
+                dismissButton = {
+                    Button(onClick = {
+                        demandeSupprimer = false // Annule la suppression
+                    }) {
+                        Text("Annuler")
+                    }
+                }
+            )
+        }
+    }
+}
+
+    @Composable
+    fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: NavController) {
+        var nom by remember { mutableStateOf("") }
+        var espece by remember { mutableStateOf("") }
+        var especePerso by remember { mutableStateOf("") }
+        var genre by remember { mutableStateOf("") }
+
+        var expandedEspece by remember { mutableStateOf(false) } // Contrôle de l'affichage du menu déroulant
+
+        var expandedGenre by remember { mutableStateOf(false) }
+        var datedeNaissance by remember { mutableStateOf("") }
+
+
+        val context = LocalContext.current
+        val calendar = Calendar.getInstance()
+
+        val optionsEspece = listOf("Chat", "Chien", "Hamster", "Poisson", "autre")
+        val optionsGenre = listOf("Mâle", "Femelle")
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Champ texte pour le nom
             OutlinedTextField(
-                value = especePerso,
-                onValueChange = { especePerso = it },
-                label = { Text("entrez l'espèce de votre animal ici") },
+                value = nom,
+                onValueChange = { nom = it },
+                label = { Text("Nom") },
                 singleLine = true, // Limite la saisie à une seule ligne
                 modifier = Modifier.fillMaxWidth()
             )
-        }
 
-        // Menu déroulant pour le genre
-        Box(modifier = Modifier.fillMaxWidth()) {
+            // Menu déroulant pour l'espèce
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { expandedEspece = true }, // Ouvrir le menu
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (espece.isEmpty()) "Sélectionnez une espèce" else espece)
+                }
+                DropdownMenu(
+                    expanded = expandedEspece,
+                    onDismissRequest = { expandedEspece = false } // Fermer le menu
+                ) {
+                    optionsEspece.forEach { option ->
+                        DropdownMenuItem(
+                            onClick = {
+                                espece = option // Met à jour l'option sélectionnée
+                                expandedEspece = false // Ferme le menu
+                            },
+                            text = {
+                                Text(option) // Texte de l'option
+                            }
+                        )
+                    }
+                }
+            }
+            if (espece == "autre") {
+                OutlinedTextField(
+                    value = especePerso,
+                    onValueChange = { especePerso = it },
+                    label = { Text("entrez l'espèce de votre animal ici") },
+                    singleLine = true, // Limite la saisie à une seule ligne
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            // Menu déroulant pour le genre
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { expandedGenre = true }, // Ouvrir le menu
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (genre.isEmpty()) "Sélectionnez le genre" else genre)
+                }
+                DropdownMenu(
+                    expanded = expandedGenre,
+                    onDismissRequest = { expandedGenre = false } // Fermer le menu
+                ) {
+                    optionsGenre.forEach { option ->
+                        DropdownMenuItem(
+                            onClick = {
+                                genre = option // Met à jour l'option sélectionnée
+                                expandedGenre = false // Ferme le menu
+                            },
+                            text = {
+                                Text(option) // Texte de l'option
+                            }
+                        )
+                    }
+                }
+            }
             OutlinedButton(
-                onClick = { expandedGenre = true }, // Ouvrir le menu
+                onClick = {
+                    val annee = calendar.get(Calendar.YEAR)
+                    val mois = calendar.get(Calendar.MONTH)
+                    val jour = calendar.get(Calendar.DAY_OF_MONTH)
+
+                    android.app.DatePickerDialog(
+                        context,
+                        { _, a, m, j ->
+                            datedeNaissance =
+                                "$j/${m + 1}/$a" // on met le mois a +1 car il commence a 0
+                        },
+                        annee, mois, jour
+                    ).show()
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (genre.isEmpty()) "Sélectionnez le genre" else genre)
+                Text(if (datedeNaissance.isEmpty()) "Date de naissance de l'animal" else datedeNaissance)
             }
-            DropdownMenu(
-                expanded = expandedGenre,
-                onDismissRequest = { expandedGenre = false } // Fermer le menu
-            ) {
-                optionsGenre.forEach { option ->
-                    DropdownMenuItem(
-                        onClick = {
-                            genre = option // Met à jour l'option sélectionnée
-                            expandedGenre = false // Ferme le menu
-                        },
-                        text = {
-                            Text(option) // Texte de l'option
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+
+            // Bouton pour ajouter l'animal
+            Button(
+                onClick = {
+                    if (nom.isNotEmpty() && espece.isNotEmpty() && genre.isNotEmpty()) {
+                        if (espece == "autre") {
+                            val newAnimal = Animal(
+                                nom = nom,
+                                date = datedeNaissance,
+                                espece = especePerso,
+                                genre = genre
+                            )
+                            viewModel.ajouter(newAnimal)
+                        } else {
+                            val newAnimal = Animal(
+                                nom = nom,
+                                date = datedeNaissance,
+                                espece = espece,
+                                genre = genre
+                            )
+                            viewModel.ajouter(newAnimal)
                         }
-                    )
-                }
+
+                        // Réinitialisation des champs
+                        nom = ""
+                        datedeNaissance = ""
+                        espece = ""
+                        genre = ""
+                        navController.navigate("home")
+                    }
+                },
+            ) {
+                Text("Ajouter l'animal")
             }
         }
-        OutlinedButton(
-            onClick = {
-                val annee = calendar.get(Calendar.YEAR)
-                val mois = calendar.get(Calendar.MONTH)
-                val jour = calendar.get(Calendar.DAY_OF_MONTH)
+    }
 
-                android.app.DatePickerDialog(
-                    context,
-                    { _, a, m, j ->
-                        datedeNaissance = "$j/${m+1}/$a" // on met le mois a +1 car il commence a 0
-                    },
-                    annee, mois, jour
-                ).show()
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(if (datedeNaissance.isEmpty()) "Date de naissance de l'animal" else datedeNaissance)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-
-        // Bouton pour ajouter l'animal
-        Button(
-            onClick = {
-                if (nom.isNotEmpty() && espece.isNotEmpty() && genre.isNotEmpty()) {
-                    if(espece == "autre") {
-                        val newAnimal = Animal(
-                            nom = nom,
-                            date = datedeNaissance,
-                            espece = especePerso,
-                            genre = genre
-                        )
-                        viewModel.ajouter(newAnimal)
-                    } else {
-                        val newAnimal = Animal(
-                            nom = nom,
-                            date = datedeNaissance,
-                            espece = espece,
-                            genre = genre
-                        )
-                        viewModel.ajouter(newAnimal)
-                    }
-
-                    // Réinitialisation des champs
-                    nom = ""
-                    datedeNaissance = ""
-                    espece = ""
-                    genre = ""
-                    navController.navigate("home")
-                }
-            },
-        ) {
-            Text("Ajouter l'animal")
+    @Composable
+    fun EventsScreen() {
+        // Placeholder pour les événements
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(text = "Écran des Événements")
         }
     }
-}
 
-@Composable
-fun EventsScreen() {
-    // Placeholder pour les événements
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = "Écran des Événements")
-    }
-}
+
