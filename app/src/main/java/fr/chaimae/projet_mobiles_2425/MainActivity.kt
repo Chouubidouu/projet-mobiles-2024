@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -113,7 +114,7 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun AnimalItem(animal: Animal) {
+fun AnimalItem(animal: Animal, modifier: Modifier = Modifier) {
     Text(
         text = "Prénom : ${animal.nom} \nespèce : ${animal.espece} \ngenre : ${animal.genre}\nNée le : ${animal.date}",
         modifier = Modifier.padding(vertical = 8.dp)
@@ -125,8 +126,8 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
     var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", espece = "", genre = "")) }
-    var animauxASupprimer by remember { mutableStateOf(mutableSetOf<Animal>()) } // selectionner plusieurs animaux
-    var selectionMode by remember { mutableStateOf(false) } // mode de selection
+    //var animauxASupprimer by remember { mutableStateOf(mutableSetOf<Animal>()) } // selectionner plusieurs animaux
+    //var selectionMode by remember { mutableStateOf(false) } // mode de selection
 
     Column(
         modifier = Modifier
@@ -142,7 +143,7 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
         )
 
         // Boutons pour la sélection et la suppression
-        Row(
+        /*Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -165,7 +166,7 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
                 Text("Supprimer")
             }
         }
-        //fin
+        //fin*/
 
 
         LazyColumn {
@@ -173,37 +174,42 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = selectionMode) {
-                            if(animauxASupprimer.contains(animal)){
-                                animauxASupprimer.remove(animal)
-                            }else{
-                                animauxASupprimer.add(animal)
-                            }
-                            //animalASupprimer = animal
-                            //demandeSupprimer = true
-                        }
-                        .background(
-                            if (animauxASupprimer.contains(animal)) Color.LightGray else Color.Transparent
-                        )
+                        /*.clickable {
+                            animalASupprimer = animal // Mettre à jour l'animal sélectionné
+                            demandeSupprimer = true // Ouvrir la boîte de dialogue
+                        }*/
                         .padding(8.dp)
-
+                        .background(Color.Transparent)
                 ) {
-//                    Checkbox(
-//                        checked = animauxASupprimer.contains(animal),
-//                        onCheckedChange = { isChecked ->
-//                            if (isChecked) {
-//                                animauxASupprimer.add(animal)
-//                            } else {
-//                                animauxASupprimer.remove(animal)
-//                            }
-//                        }
-//                    )
-                    AnimalItem(animal)
+                    AnimalItem(
+                        animal = animal,
+                        modifier = Modifier
+                            .weight(1f)
+                            .align(Alignment.CenterVertically)
+
+                    )
+
+                    IconButton(
+                        onClick = {
+                            animalASupprimer = animal
+                            demandeSupprimer = true
+                        },
+                        modifier = Modifier.padding(start = 110.dp)
+                    ){
+
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Supprimer",
+                            tint = Color.Red
+                        )
+                    }
                 }
             }
-        }
+                    }
+                }
 
-        Button(
+
+                /*Button(
             onClick = {
                 viewModel.supprimerPlusieurs(animauxASupprimer.toList())
                 animauxASupprimer.clear()
@@ -213,7 +219,7 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Supprimer les animaux sélectionnés")
-        }
+        }*/
 
         // Afficher la boîte de dialogue de confirmation si demandé
         if (demandeSupprimer) {
@@ -241,7 +247,7 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
             )
         }
     }
-}
+
 
     @Composable
     fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: NavController) {
