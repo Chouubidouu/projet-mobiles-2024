@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import java.util.Calendar
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +91,19 @@ fun AppTopBar() {
 fun AppBottomBar(navController: NavHostController) {
     NavigationBar {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
+        NavigationBarItem(
+            selected = currentRoute == "events",
+            onClick = { navController.navigate("events") },
+            icon = { Icon(painter = painterResource(R.drawable.calendar), contentDescription = "Événements") },
+            label = { Text("Événements") }
+        )
 
+        NavigationBarItem(
+            selected = currentRoute == "home",
+            onClick = { navController.navigate("home") },
+            icon = { Icon(Icons.Default.Home, contentDescription = "Accueil") },
+            label = { Text("Accueil") }
+        )
 
         NavigationBarItem(
             selected = currentRoute == "add_animal",
@@ -98,25 +111,19 @@ fun AppBottomBar(navController: NavHostController) {
             icon = { Icon(Icons.Default.Add, contentDescription = "Ajouter") },
             label = { Text("Ajouter") }
         )
-        NavigationBarItem(
-            selected = currentRoute == "home",
-            onClick = { navController.navigate("home") },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Accueil") },
-            label = { Text("Accueil") }
-        )
-        NavigationBarItem(
-            selected = currentRoute == "events",
-            onClick = { navController.navigate("events") },
-            icon = { Icon(painter = painterResource(R.drawable.calendar), contentDescription = "Événements") },
-            label = { Text("Événements") }
-        )
     }
 }
 
 @Composable
 fun AnimalItem(animal: Animal, modifier: Modifier = Modifier) {
     Text(
-        text = "Prénom : ${animal.nom} \nespèce : ${animal.espece} \ngenre : ${animal.genre}\nNée le : ${animal.date}",
+        text = animal.nom,
+        style = MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
+            modifier = Modifier.padding(vertical = 8.dp)*/
+    )
+    Text( text = animal.espece,
         modifier = Modifier.padding(vertical = 8.dp)
     )
 }
@@ -174,19 +181,16 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        /*.clickable {
-                            animalASupprimer = animal // Mettre à jour l'animal sélectionné
-                            demandeSupprimer = true // Ouvrir la boîte de dialogue
-                        }*/
                         .padding(8.dp)
-                        .background(Color.Transparent)
+                        .background(Color.Transparent),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     AnimalItem(
                         animal = animal,
                         modifier = Modifier
                             .weight(1f)
-                            .align(Alignment.CenterVertically)
-
+                            //.align(Alignment.CenterVertically)
                     )
 
                     IconButton(

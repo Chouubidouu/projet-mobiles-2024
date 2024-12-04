@@ -1,0 +1,28 @@
+package fr.chaimae.projet_mobiles_2425.data
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+
+@Database(entities = [Activite::class], version = 1)
+abstract class ActiviteBD : RoomDatabase(){
+
+    abstract fun myDao(): ActiviteDao
+    companion object {
+        @Volatile
+        private var instance: ActiviteBD? = null
+
+        fun getDatabase(context: Context): ActiviteBD {
+            return instance ?: synchronized(this) {
+                val db = Room.databaseBuilder(context.applicationContext,
+                    ActiviteBD::class.java,
+                    "activite_database"
+                ).fallbackToDestructiveMigration().build()
+                instance = db
+                db
+            }
+        }
+    }
+}

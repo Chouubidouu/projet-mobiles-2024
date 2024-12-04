@@ -1,0 +1,22 @@
+package fr.chaimae.projet_mobiles_2425.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ActiviteDao {
+
+    @Query("SELECT * FROM activite")
+    fun getAllActivite(): Flow<List<Activite>>
+
+    @Insert
+    suspend fun insert(activite: Activite)
+
+    @Delete
+    suspend fun delete(activite: Activite)
+
+
+}
