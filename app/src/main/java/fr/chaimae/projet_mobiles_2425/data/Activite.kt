@@ -7,10 +7,9 @@ import androidx.room.PrimaryKey
 
 data class Activite(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val nom: String,
-    val dateDébut: String,
+    val titre: String,
+    val dateDebut: String,
     val dateFin: String,
     val lieu: String,
     val animal: String,
-    val description: String
 )

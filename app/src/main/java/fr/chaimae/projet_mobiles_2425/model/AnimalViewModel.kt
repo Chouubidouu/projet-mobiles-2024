@@ -29,6 +29,10 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         dao.delete(animal)
     }
 
+    fun resetAnimals() = viewModelScope.launch {
+        dao.deleteAll() // Supprime toutes les lignes de la table "animal"
+    }
+
     fun supprimerPlusieurs(animals : List<Animal>) = viewModelScope.launch {
         dao.deleteMultiple(animals)
     }

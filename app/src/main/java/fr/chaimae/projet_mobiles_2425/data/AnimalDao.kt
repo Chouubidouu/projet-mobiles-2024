@@ -22,6 +22,9 @@ interface AnimalDao {
     @Delete
     suspend fun delete(animal: Animal)
 
+    @Query("DELETE FROM animal")
+    suspend fun deleteAll()
+
     @Delete
     suspend fun deleteMultiple(animals: List<Animal>)
 }
