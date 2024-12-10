@@ -66,7 +66,7 @@ fun AppScreens() {
 }
 
 @Composable
-fun MainApp() {
+fun MainApp(viewModel: AnimalViewModel = viewModel()) {
     val navController = rememberNavController()
     Scaffold(
         topBar = { AppTopBar() },
@@ -77,9 +77,13 @@ fun MainApp() {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { HomeScreen() }
+            composable("home") { HomeScreen(navController = navController) }
             composable("add_animal") { AddAnimalScreen(navController = navController) }
             composable("events") { AppScreens() }
+            composable("description/{animalId}") { backStackEntry ->
+                val animalId = backStackEntry.arguments?.getString("animalId")?.toInt()
+                DescriptionScreen(viewModel, id = animalId)
+            }
         }
     }
 }
@@ -127,13 +131,30 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
+fun AnimalItem(animal: Animal, modifier: Modifier = Modifier) {
+    Text(
+        text = animal.nom,
+        style = MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
+        modifier = Modifier.padding(vertical = 8.dp)*/
+    )
+    Text( text = animal.espece,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
+}
+
+@Composable
+fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostController) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
-    var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", espece = "", genre = "")) }
+    var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", espece = "", genre = ""/*, imageUrl = null*/)) }
+    val context = LocalContext.current
+    var descriptionA by remember { mutableStateOf<Animal?>(null) }
     //var animauxASupprimer by remember { mutableStateOf(mutableSetOf<Animal>()) } // selectionner plusieurs animaux
     //var selectionMode by remember { mutableStateOf(false) } // mode de selection
     var demanderReset by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -209,7 +230,10 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(8.dp)
-                        .background(Color.Transparent),
+                        .background(Color.Transparent)
+                        .clickable {
+                            navController.navigate("description/${animal.id}")
+                        },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -237,18 +261,20 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
                 }
             }
         }
+
+
     }
-            /*Button(
-        onClick = {
-            viewModel.supprimerPlusieurs(animauxASupprimer.toList())
-            animauxASupprimer.clear()
-            selectionMode = false
-        },
-        enabled = animauxASupprimer.isNotEmpty(),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text("Supprimer les animaux sélectionnés")
-    }*/
+    /*Button(
+onClick = {
+    viewModel.supprimerPlusieurs(animauxASupprimer.toList())
+    animauxASupprimer.clear()
+    selectionMode = false
+},
+enabled = animauxASupprimer.isNotEmpty(),
+modifier = Modifier.fillMaxWidth()
+) {
+Text("Supprimer les animaux sélectionnés")
+}*/
 
     // Afficher la boîte de dialogue de confirmation si demandé
     if (demandeSupprimer) {
@@ -275,20 +301,6 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel()) {
             }
         )
     }
-}
-
-@Composable
-fun AnimalItem(animal: Animal, modifier: Modifier = Modifier) {
-    Text(
-        text = animal.nom,
-        style = MaterialTheme.typography.bodyLarge.copy(
-            fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
-        modifier = Modifier.padding(vertical = 8.dp)*/
-    )
-    Text( text = animal.espece,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
 }
 
 @Composable
@@ -323,11 +335,11 @@ fun ActiviteItem2(activite: Activite, modifier: Modifier = Modifier) {
 @Composable
 fun FonctionCarré() {
     Card(
-    modifier = Modifier
-    .size(150.dp) // Dimensions du carré
-    .padding(8.dp), // Espacement externe
-    shape = RoundedCornerShape(8.dp), // Coins arrondis
-    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp) // Ombres
+        modifier = Modifier
+            .size(150.dp) // Dimensions du carré
+            .padding(8.dp), // Espacement externe
+        shape = RoundedCornerShape(8.dp), // Coins arrondis
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp) // Ombres
     ) {
         Box(
             modifier = Modifier

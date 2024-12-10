@@ -16,6 +16,9 @@ interface AnimalDao {
     @Query("SELECT * FROM animal WHERE nom= :nom") //recherche par le nom
     fun getAnimalName(nom: String): Flow<Animal>
 
+    @Query("SELECT * FROM animal WHERE id = :id")
+    suspend fun getAnimalById(id: Int): Animal?
+
     @Insert
     suspend fun insert(animal: Animal)
 

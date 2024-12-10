@@ -1,5 +1,6 @@
 package fr.chaimae.projet_mobiles_2425
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: Nav
     var espece by remember { mutableStateOf("") }
     var especePerso by remember { mutableStateOf("") }
     var genre by remember { mutableStateOf("") }
+    //var photo by remember { mutableStateOf<Uri?>(null) }
 
     var expandedEspece by remember { mutableStateOf(false) } // Contrôle de l'affichage du menu déroulant
 

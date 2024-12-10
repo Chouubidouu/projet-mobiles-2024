@@ -25,6 +25,10 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    suspend fun getAnimalById(id: Int): Animal? {
+        return dao.getAnimalById(id)
+    }
+
     fun supprimer(animal: Animal)= viewModelScope.launch{
         dao.delete(animal)
     }
