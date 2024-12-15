@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -224,46 +225,60 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostC
             }
         }
         */
-        LazyColumn {
-            items(animals) { animal ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                        .background(Color.Transparent)
-                        .clickable {
-                            navController.navigate("description/${animal.id}")
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    AnimalItem(
-                        animal = animal,
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn {
+                items(animals) { animal ->
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                        //.align(Alignment.CenterVertically)
-                    )
-
-                    IconButton(
-                        onClick = {
-                            animalASupprimer = animal
-                            demandeSupprimer = true
-                        },
-                        modifier = Modifier.padding(start = 110.dp)
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .background(Color.Transparent),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Supprimer",
-                            tint = Color.Red
+                        AnimalItem(
+                            animal = animal,
+                            modifier = Modifier
+                                .weight(1f)
+                            //.align(Alignment.CenterVertically)
                         )
+
+                        IconButton(
+                            onClick = {
+                                animalASupprimer = animal
+                                demandeSupprimer = true
+                            },
+                            modifier = Modifier.padding(start = 110.dp)
+                        ) {
+
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Supprimer",
+                                tint = Color.Red
+                            )
+                        }
                     }
                 }
             }
         }
-
-
     }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        FloatingActionButton(
+            onClick = { parametreAppli() }, // Navigation vers la page des paramètres
+            containerColor = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .align(Alignment.BottomEnd) // Positionner en bas à droite
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Settings, // Icône des paramètres
+                contentDescription = "setting",
+                tint = Color.White
+            )
+        }
+    }
+
     /*Button(
 onClick = {
     viewModel.supprimerPlusieurs(animauxASupprimer.toList())
@@ -301,6 +316,10 @@ Text("Supprimer les animaux sélectionnés")
             }
         )
     }
+}
+
+fun parametreAppli() {
+    TODO("Not yet implemented")
 }
 
 @Composable

@@ -35,8 +35,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -225,26 +227,20 @@ class Acctivite(){
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
+            Text(
+                text = "Calendrier",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            )
             // Section supérieure : Formulaire ou bouton pour ajouter une activité
             if (ouvrirActivite) {
                 ajouterEvents(viewModel = viewModel)
 
                 Spacer(modifier = Modifier.height(16.dp)) // Espacement entre le formulaire et le bouton
 
-                Button(
-                    onClick = { ouvrirActivite = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Annuler")
-                }
-            } else {
-                Button(
-                    onClick = { ouvrirActivite = true },
-                ) {
-                    Text("Ajouter une activité")
-                }
             }
-
             Spacer(modifier = Modifier.height(16.dp)) // Espacement entre les sections
             // Section inférieure : Liste des activités
             Box(modifier = Modifier.fillMaxWidth()){
@@ -291,6 +287,23 @@ class Acctivite(){
                 }
             }
         }
+
+        Box(modifier = Modifier.fillMaxSize()){
+            FloatingActionButton(
+                onClick = { ouvrirActivite = true }, // Ouvrir le formulaire d'ajout
+                containerColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd) // Positionner en bas à gauche
+                    .padding(16.dp) // Ajouter une marge par rapport au bord
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add, // Icône +
+                    contentDescription = "Ajouter une activité",
+                    tint = Color.White
+                )
+            }
+        }
+
         // Afficher la boîte de dialogue de confirmation si demandé
         if (demandeSupprimer) {
             AlertDialog(
@@ -317,9 +330,4 @@ class Acctivite(){
             )
         }
     }
-
-
-
-
-
 }
