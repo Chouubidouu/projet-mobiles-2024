@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import fr.chaimae.projet_mobiles_2425.data.Activite
 import fr.chaimae.projet_mobiles_2425.data.Animal
+import fr.chaimae.projet_mobiles_2425.data.AnimalDao
 import fr.chaimae.projet_mobiles_2425.model.ActiviteViewModel
 import fr.chaimae.projet_mobiles_2425.model.AnimalViewModel
 import fr.chaimae.projet_mobiles_2425.ui.theme.Projet_mobiles_2425Theme
@@ -132,29 +134,42 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun AnimalItem(animal: Animal, modifier: Modifier = Modifier) {
-    Text(
-        text = animal.nom,
-        style = MaterialTheme.typography.bodyLarge.copy(
-            fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
-        modifier = Modifier.padding(vertical = 8.dp)*/
+fun AnimalItem(animal: Animal, dao: AnimalDao, modifier: Modifier = Modifier) {
+    var especeNom by remember { mutableStateOf("") }
+    LaunchedEffect(animal.id) {
+        especeNom = dao.getEspeceNomForAnimal(animal.id)
+    }
+    // Construction de la Map avec les données de l'animal
+    val animalData = mapOf(
+        "nom" to animal.nom,
+        "especeNom" to especeNom,
     )
-    Text( text = animal.espece,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
+
+    Column(modifier = modifier.padding(8.dp)) {
+        Text(
+            text = animalData["nom"] as? String ?: "",
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.Bold, fontSize = 20.sp
+            )
+        )
+        Text(
+            text = "Espèce : ${animalData["especeNom"] as? String ?: ""}",
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+    }
 }
 
 @Composable
 fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostController) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
-    var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", espece = "", genre = ""/*, imageUrl = null*/)) }
+    var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", especeID = 0, genre = ""/*, imageUrl = null*/)) }
     val context = LocalContext.current
     var descriptionA by remember { mutableStateOf<Animal?>(null) }
     //var animauxASupprimer by remember { mutableStateOf(mutableSetOf<Animal>()) } // selectionner plusieurs animaux
     //var selectionMode by remember { mutableStateOf(false) } // mode de selection
     var demanderReset by remember { mutableStateOf(false) }
+    val dao = viewModel.dao
 
     Column(
         modifier = Modifier
@@ -232,12 +247,16 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostC
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp)
-                            .background(Color.Transparent),
+                            .background(Color.Transparent)
+                            .clickable {
+                                navController.navigate("description/${animal.id}")
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         AnimalItem(
                             animal = animal,
+                            dao = dao,
                             modifier = Modifier
                                 .weight(1f)
                             //.align(Alignment.CenterVertically)

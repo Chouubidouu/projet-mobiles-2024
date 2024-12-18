@@ -28,7 +28,27 @@ interface AnimalDao {
     @Query("DELETE FROM animal")
     suspend fun deleteAll()
 
+    @Query("DELETE FROM espece")
+    suspend fun deleteAllEspeces()
+
     @Delete
     suspend fun deleteMultiple(animals: List<Animal>)
+
+    @Query("SELECT * FROM espece")
+    fun getAllEspeces(): Flow<List<Espece>>
+
+    @Query("""
+    SELECT espece.nom
+    FROM animal
+    INNER JOIN espece ON animal.especeID = espece.id
+    WHERE animal.id = :animalId
+""")
+    suspend fun getEspeceNomForAnimal(animalId: Int): String
+
+    @Query("SELECT * FROM espece WHERE nom = :nom LIMIT 1")
+    suspend fun getEspeceByName(nom: String): Espece?
+
+    @Insert
+    suspend fun insertEspece(espece: Espece): Long
 }
 

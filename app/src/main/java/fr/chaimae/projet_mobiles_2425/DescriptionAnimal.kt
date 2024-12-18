@@ -30,14 +30,22 @@ import fr.chaimae.projet_mobiles_2425.model.AnimalViewModel
 
 class DescriptionAnimal {
 }
+
 @Composable
 fun DescriptionScreen(viewModel: AnimalViewModel, id: Int?) {
     var animal by remember { mutableStateOf<Animal?>(null) }
+    var especeNom by remember { mutableStateOf<String>("") }
 
     // Charger l'animal depuis la base de données
     LaunchedEffect(id) {
         if (id != null) {
-            animal = viewModel.getAnimalById(id)
+            val loadedAnimal = viewModel.getAnimalById(id)
+            animal = loadedAnimal
+
+            // Une fois l'animal chargé, récupérer le nom de l'espèce
+            if (loadedAnimal != null) {
+                especeNom = viewModel.getEspeceNomForAnimal(loadedAnimal.id)
+            }
         }
     }
     Column(
@@ -45,16 +53,17 @@ fun DescriptionScreen(viewModel: AnimalViewModel, id: Int?) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Afficher l'image de l'animal
-
-
+        // Afficher le nom de l'animal
         Text(
-            text = "${animal?.nom}",
+            text = animal?.nom ?: "",
             style = MaterialTheme.typography.headlineMedium
         )
-        Text(text = "Espèce : ${animal?.espece}")
-        Text(text = "Date de naissance : ${animal?.date}")
-        Text(text = "Genre : ${animal?.genre}")
+        // Afficher le nom de l'espèce récupéré
+        Text(text = "Espèce : $especeNom")
+        // Afficher la date de naissance
+        Text(text = "Date de naissance : ${animal?.date ?: ""}")
+        // Afficher le genre
+        Text(text = "Genre : ${animal?.genre ?: ""}")
     }
 }
 
