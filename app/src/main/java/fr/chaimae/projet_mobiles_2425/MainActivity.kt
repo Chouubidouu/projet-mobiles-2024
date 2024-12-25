@@ -135,32 +135,6 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun AnimalItem(animal: Animal, dao: AnimalDao, modifier: Modifier = Modifier) {
-    var especeNom by remember { mutableStateOf("") }
-    LaunchedEffect(animal.id) {
-        especeNom = dao.getEspeceNomForAnimal(animal.id)
-    }
-    // Construction de la Map avec les données de l'animal
-    val animalData = mapOf(
-        "nom" to animal.nom,
-        "especeNom" to especeNom,
-    )
-
-    Column(modifier = modifier.padding(8.dp)) {
-        Text(
-            text = animalData["nom"] as? String ?: "",
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = FontWeight.Bold, fontSize = 20.sp
-            )
-        )
-        Text(
-            text = "Espèce : ${animalData["especeNom"] as? String ?: ""}",
-            modifier = Modifier.padding(vertical = 8.dp)
-        )
-    }
-}
-
-@Composable
 fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostController) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
@@ -244,33 +218,29 @@ fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostC
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn {
                 items(animals) { animal ->
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp)
                             .background(Color.Transparent)
                             .clickable {
                                 navController.navigate("description/${animal.id}")
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            }
                     ) {
                         AnimalItem(
                             animal = animal,
                             dao = dao,
-                            modifier = Modifier
-                                .weight(1f)
-                            //.align(Alignment.CenterVertically)
                         )
+                        Spacer(modifier = Modifier.height(8.dp)) // Espace entre les éléments
 
                         IconButton(
                             onClick = {
                                 animalASupprimer = animal
                                 demandeSupprimer = true
                             },
-                            modifier = Modifier.padding(start = 110.dp)
+                            modifier = Modifier.align(Alignment.End) // Aligner l'icône à droite
+                                .padding(end = 8.dp) // Espacement autour de l'icône
                         ) {
-
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Supprimer",
@@ -341,6 +311,42 @@ Text("Supprimer les animaux sélectionnés")
 fun parametreAppli() {
     TODO("Not yet implemented")
 }
+
+@Composable
+fun AnimalItem(animal: Animal, dao: AnimalDao, modifier: Modifier = Modifier) {
+    var especeNom by remember { mutableStateOf("") }
+    LaunchedEffect(animal.id) {
+        especeNom = dao.getEspeceNomForAnimal(animal.id)
+    }
+    // Construction de la Map avec les données de l'animal
+    val animalData = mapOf(
+        "nom" to animal.nom,
+        "especeNom" to especeNom,
+    )
+    Card(
+        modifier = modifier
+            .fillMaxWidth(0.85f)
+            .padding(8.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = modifier.padding(8.dp)) {
+            Text(
+                text = animalData["nom"] as? String ?: "",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "Espèce : ${animalData["especeNom"] as? String ?: ""}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
 @Composable
 fun ActiviteItem(activite: Activite, modifier: Modifier = Modifier) {
     Card(
