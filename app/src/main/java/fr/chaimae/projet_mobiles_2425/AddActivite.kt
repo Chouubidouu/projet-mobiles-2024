@@ -342,30 +342,15 @@ class Acctivite(){
             // Section inférieure : Liste des activités
             Box(modifier = Modifier.fillMaxWidth()){
                 LazyColumn(
-                modifier = Modifier.fillMaxSize() // Remplit tout l'espace restant
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
                 ) {
                     items(lesActivites) { event ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            ActiviteItem(
-                                activite = event,
-                                modifier = Modifier
-                            )
-                            Spacer(modifier = Modifier.height(16.dp)) // Ajoute un espace de 16dp entre les deux
-                        }
-                        Row (
-                            modifier = Modifier.fillMaxWidth().padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            ActiviteItem2(
-                                activite = event,
-                                modifier = Modifier
-                            )
-                        }
+                        ActiviteItem(activite = event)
+                        ActiviteItem2(activite = event)
+                        Spacer(modifier = Modifier.height(16.dp)) // Ajoute un espace de 16dp entre les deux
+
                         IconButton(
                             onClick = {
                                 activeASupprimer = event

@@ -42,6 +42,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.events.Event
 import fr.chaimae.projet_mobiles_2425.data.Activite
 import fr.chaimae.projet_mobiles_2425.data.Animal
 import fr.chaimae.projet_mobiles_2425.data.AnimalDao
@@ -340,33 +341,64 @@ Text("Supprimer les animaux sélectionnés")
 fun parametreAppli() {
     TODO("Not yet implemented")
 }
-
 @Composable
 fun ActiviteItem(activite: Activite, modifier: Modifier = Modifier) {
-    Text(
-        text = activite.titre,
-        style = MaterialTheme.typography.bodyLarge.copy(
-            fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
-        modifier = Modifier.padding(vertical = 8.dp)*/
-    )
-    Text( text = activite.dateDebut,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+        ) {
+            Text(
+                text = activite.titre,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Début : ${activite.dateDebut}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
 }
 
 @Composable
 fun ActiviteItem2(activite: Activite, modifier: Modifier = Modifier) {
-    Text(
-        text = activite.titre,
-        style = MaterialTheme.typography.bodyLarge.copy(
-            fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        /*text = "Prénom : ${animal.nom} \nespèce : ${animal.espece}",
-        modifier = Modifier.padding(vertical = 8.dp)*/
-    )
-    Text( text = activite.dateFin,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+        ) {
+            Text(
+                text = activite.titre,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                ),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Fin : ${activite.dateFin}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
 }
 
 //fonction pour rendre l'affichage plus beau (crée un carré autour de chaque animal ou activité)
