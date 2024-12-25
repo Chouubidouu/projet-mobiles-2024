@@ -37,18 +37,25 @@ interface AnimalDao {
     @Query("SELECT * FROM espece")
     fun getAllEspeces(): Flow<List<Espece>>
 
-    @Query("""
-    SELECT espece.nom
-    FROM animal
-    INNER JOIN espece ON animal.especeID = espece.id
-    WHERE animal.id = :animalId
-""")
+    @Query("""SELECT espece.nom FROM animal INNER JOIN espece ON animal.especeID = espece.id
+        WHERE animal.id = :animalId""")
     suspend fun getEspeceNomForAnimal(animalId: Int): String
+
+    @Query("SELECT especeID FROM animal WHERE id = :animalId LIMIT 1")
+    suspend fun getEspeceIdForAnimal(animalId: Int): Int
 
     @Query("SELECT * FROM espece WHERE nom = :nom LIMIT 1")
     suspend fun getEspeceByName(nom: String): Espece?
 
     @Insert
     suspend fun insertEspece(espece: Espece): Long
+
+    @Query("""
+    SELECT espece.nom AS especeNom, animal.id AS animalId, animal.nom AS animalNom
+    FROM animal 
+    INNER JOIN espece ON animal.especeID = espece.id
+    ORDER BY espece.nom, animal.nom
+""")
+    fun getAnimauxParEspece(): Flow<List<AnimalAvecEspece>>
 }
 

@@ -11,5 +11,4 @@ data class Activite(
     val dateDebut: String,
     val dateFin: String,
     val lieu: String,
-    val animal: String,
 )

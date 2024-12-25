@@ -13,10 +13,14 @@ interface ActiviteDao {
     fun getAllActivite(): Flow<List<Activite>>
 
     @Insert
-    suspend fun insert(activite: Activite)
+    suspend fun insert(activite: Activite) : Long
 
     @Delete
     suspend fun delete(activite: Activite)
 
+    @Insert
+    suspend fun insertAssocEspeceActivite(assocEspeceActivite: AssocEspeceActivite)
 
+    @Delete
+    suspend fun deleteAssocEspeceActivite(assocEspeceActivite: AssocEspeceActivite)
 }

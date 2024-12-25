@@ -3,6 +3,7 @@ package fr.chaimae.projet_mobiles_2425
 import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,28 +34,113 @@ import fr.chaimae.projet_mobiles_2425.model.AnimalViewModel
 import java.util.Calendar
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
+import kotlinx.coroutines.launch
 
 class Acctivite(){
+
+
+    @Composable
+    fun SelectAnimalsMenu(
+        viewModel: AnimalViewModel,
+        onAnimalsSelected: (List<AnimalAvecEspece>) -> Unit
+    ) {
+        val coroutineScope = rememberCoroutineScope()
+        var especesWithAnimals by remember { mutableStateOf<Map<String, List<AnimalAvecEspece>>>(emptyMap()) }
+        var selectedAnimals by remember { mutableStateOf<List<AnimalAvecEspece>>(emptyList()) }
+        var expandedMenu by remember { mutableStateOf(false) }
+
+        // Charger les données
+        LaunchedEffect(Unit) {
+            coroutineScope.launch {
+                viewModel.getAnimauxParEspece().collect { groupedAnimals ->
+                    especesWithAnimals = groupedAnimals
+                }
+            }
+        }
+
+        Box {
+            // Bouton pour afficher le menu
+            OutlinedButton(
+                onClick = { expandedMenu = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (selectedAnimals.isEmpty()) "Sélectionnez des animaux" else "${selectedAnimals.size} animaux sélectionnés")
+            }
+
+            // Menu déroulant
+            DropdownMenu(
+                expanded = expandedMenu,
+                onDismissRequest = { expandedMenu = false }
+            ) {
+                especesWithAnimals.forEach { (especeNom, animaux) ->
+                    // Titre de l'espèce
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .background(Color.LightGray)
+                    ) {
+                        Text(
+                            text = especeNom,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(8.dp)
+                        )
+                    }
+
+                    // Liste des animaux
+                    animaux.forEach { animal ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp)
+                                .background(Color.White)
+                                .clickable {
+                                    selectedAnimals = if (selectedAnimals.contains(animal)) {
+                                        selectedAnimals - animal
+                                    } else {
+                                        selectedAnimals + animal
+                                    }
+                                    onAnimalsSelected(selectedAnimals)
+                                }
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = selectedAnimals.contains(animal),
+                                    onCheckedChange = null
+                                )
+                                Text(
+                                    text = animal.animalNom,
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @SuppressLint("DefaultLocale")
     @Composable
     fun ajouterEvents(viewModel: ActiviteViewModel = viewModel()) {
-
         var titre by remember { mutableStateOf("") }
         var dateDebut by remember { mutableStateOf("") }
         var heureDebut by remember { mutableStateOf("") }
@@ -64,8 +150,10 @@ class Acctivite(){
         var animal by remember { mutableStateOf("") }
         var description by remember { mutableStateOf("") }
         val context = LocalContext.current
+        var selectionAnimaux by remember { mutableStateOf<List<AnimalAvecEspece>>(emptyList()) }
+        val animalViewModel: AnimalViewModel = viewModel()
 
-
+        val coroutineScope = rememberCoroutineScope()
 
         Column(
             modifier = Modifier
@@ -174,36 +262,45 @@ class Acctivite(){
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedTextField(
-                value = animal,
-                onValueChange = { animal = it },
-                label = { Text("Animal associé à l'activité") },
-                singleLine = true, // Limite la saisie à une seule ligne
+            SelectAnimalsMenu(
+                viewModel = animalViewModel,
+                onAnimalsSelected = { selectionAnimaux = it }
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
             Button(
                 onClick = {
                     if (dateDebut > dateFin && heureDebut > heureFin){
                         Toast.makeText(context, "Erreur dates début et fin", Toast.LENGTH_SHORT).show()
                     }
-                    else if (titre.isNotEmpty() && dateDebut.isNotEmpty() && dateFin.isNotEmpty() && lieu.isNotEmpty() && animal.isNotEmpty()) {
+                    else if (titre.isNotEmpty() && dateDebut.isNotEmpty() && dateFin.isNotEmpty() && lieu.isNotEmpty() ) {
                         val nouvelleActivite = Activite(
                             titre = titre,
                             dateDebut = dateDebut,
                             dateFin = dateFin,
                             lieu = lieu,
-                            animal = animal,
                         )
-                        viewModel.ajouterActivite(nouvelleActivite) // Ajoute l'activité via le ViewModel
-                        Toast.makeText(context, "Activité ajouté avec succès", Toast.LENGTH_SHORT).show()
+                        coroutineScope.launch {
+                            // Ajouter l'activité et récupérer son ID
+                            val activiteId = viewModel.ajouterActiviteEtRetournerId(nouvelleActivite)
 
-                        // Réinitialisation des champs après soumission
-                        titre = ""
-                        dateDebut = ""
-                        dateFin = ""
-                        lieu = ""
-                        animal = ""
-                        description = ""
+                            // Associer les espèces des animaux sélectionnés à l'activité
+                            selectionAnimaux.forEach { animal ->
+                                val especeId = animalViewModel.getEspeceIdForAnimal(animal.animalId) // Rechercher especeID
+
+                                viewModel.ajouterAssocEspeceActivite(
+                                    especeId = especeId, // Utiliser l'ID de l'espèce
+                                    activiteId = activiteId
+                                )
+                            }
+
+                            Toast.makeText(context, "Activité ajouté avec succès", Toast.LENGTH_SHORT).show()
+                            // Réinitialisation des champs après soumission
+                            titre = ""
+                            dateDebut = ""
+                            dateFin = ""
+                            lieu = ""
+                        }
                     } else {
                         Toast.makeText(context, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show()
                     }
@@ -217,7 +314,7 @@ class Acctivite(){
     @Composable
     fun AddEvenements(viewModel: ActiviteViewModel = viewModel()) {
 
-        var activeASupprimer by remember { mutableStateOf<Activite>(Activite(titre = "", dateDebut = "", dateFin = "", lieu = "", animal = "")) }
+        var activeASupprimer by remember { mutableStateOf<Activite>(Activite(titre = "", dateDebut = "", dateFin = "", lieu = "")) }
         val lesActivites by viewModel.allActivites.collectAsState(initial = emptyList()) // Flow des activites
         var ouvrirActivite by remember { mutableStateOf(false) }
         var demandeSupprimer by remember { mutableStateOf(false) }

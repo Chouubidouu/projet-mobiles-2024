@@ -8,3 +8,4 @@ data class Espece (
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val nom: String
 )
+

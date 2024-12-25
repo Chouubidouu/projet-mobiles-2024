@@ -6,11 +6,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.chaimae.projet_mobiles_2425.data.Animal
+import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
 import fr.chaimae.projet_mobiles_2425.data.Espece
 import fr.chaimae.projet_mobiles_2425.data.AnimalBD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class AnimalViewModel(application: Application) : AndroidViewModel(application) {
@@ -78,5 +80,16 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun getEspeceNomForAnimal(animalId: Int): String {
         return dao.getEspeceNomForAnimal(animalId)
+    }
+
+    suspend fun getEspeceIdForAnimal(animalId: Int): Int {
+        return dao.getEspeceIdForAnimal(animalId)
+    }
+
+    fun getAnimauxParEspece(): Flow<Map<String, List<AnimalAvecEspece>>> {
+        return dao.getAnimauxParEspece()
+            .map { animauxParEspece ->
+                animauxParEspece.groupBy { it.especeNom } // Grouper par nom d'espèce
+            }
     }
 }

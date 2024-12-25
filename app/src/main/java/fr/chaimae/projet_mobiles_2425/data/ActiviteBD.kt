@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Activite::class], version = 3)
+@Database(entities = [Activite::class, Espece::class, AssocEspeceActivite::class], version = 4)
 abstract class ActiviteBD : RoomDatabase(){
 
     abstract fun myDao(): ActiviteDao
