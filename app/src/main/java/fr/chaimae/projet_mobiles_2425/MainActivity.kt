@@ -56,22 +56,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             Projet_mobiles_2425Theme {
-                MainApp()
+                val viewModel: AnimalViewModel = viewModel()
+                MainApp(viewModel)
             }
         }
     }
 }
 // récupérer la fonction de la clase activite pour pouvoir ajouter des evenements
-val activiteScreen = Acctivite()
+
 
 @Composable
-fun AppScreens() {
+fun AppScreens(activiteScreen : Acctivite) {
     activiteScreen.AddEvenements()
 }
 
 @Composable
-fun MainApp(viewModel: AnimalViewModel = viewModel()) {
+fun MainApp(viewModel: AnimalViewModel) {
     val navController = rememberNavController()
+    val activiteScreen = Acctivite()
     Scaffold(
         topBar = { AppTopBar() },
         bottomBar = { AppBottomBar(navController) }
@@ -81,9 +83,9 @@ fun MainApp(viewModel: AnimalViewModel = viewModel()) {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { HomeScreen(navController = navController) }
-            composable("add_animal") { AddAnimalScreen(navController = navController) }
-            composable("events") { AppScreens() }
+            composable("home") { HomeScreen(viewModel,navController = navController) }
+            composable("add_animal") { AddAnimalScreen(viewModel,navController = navController) }
+            composable("events") { AppScreens(activiteScreen) }
             composable("description/{animalId}") { backStackEntry ->
                 val animalId = backStackEntry.arguments?.getString("animalId")?.toInt()
                 DescriptionScreen(viewModel, id = animalId)
@@ -135,7 +137,7 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostController) {
+fun HomeScreen(viewModel: AnimalViewModel, navController: NavHostController) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
     var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", especeID = 0, genre = ""/*, imageUrl = null*/)) }

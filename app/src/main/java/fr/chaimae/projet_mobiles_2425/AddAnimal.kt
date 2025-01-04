@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 @Composable
-fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: NavController) {
+fun AddAnimalScreen(viewModel: AnimalViewModel, navController: NavController) {
     var nom by remember { mutableStateOf("") }
     var espece by remember { mutableStateOf("") }
     var especePerso by remember { mutableStateOf("") }

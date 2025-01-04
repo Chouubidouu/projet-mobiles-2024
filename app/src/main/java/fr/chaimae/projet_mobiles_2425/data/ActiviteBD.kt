@@ -17,7 +17,7 @@ abstract class ActiviteBD : RoomDatabase(){
             return instance ?: synchronized(this) {
                 val db = Room.databaseBuilder(context.applicationContext,
                     ActiviteBD::class.java,
-                    "activite_database"
+                    "activities"
                 ).fallbackToDestructiveMigration().build()
                 instance = db
                 db

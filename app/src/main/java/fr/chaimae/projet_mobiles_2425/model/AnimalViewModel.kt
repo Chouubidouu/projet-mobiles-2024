@@ -20,6 +20,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     val allAnimal: Flow<List<Animal>> = dao.getAllAnimaux()
     val allEspeces: Flow<List<Espece>> = dao.getAllEspeces()
+    val allAnimalsWithSpecies: Flow<List<AnimalAvecEspece>> = dao.getAnimalsWithSpecies()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
