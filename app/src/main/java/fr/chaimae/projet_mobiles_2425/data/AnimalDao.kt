@@ -58,11 +58,11 @@ interface AnimalDao {
     suspend fun insertEspece(espece: Espece): Long
 
     @Query("""
-    SELECT espece.nom AS especeNom, espece.id AS especeId, animal.id AS animalID, animal.nom AS animalNom
+    SELECT espece.nom AS especeNom, animal.id AS animalId, animal.nom AS animalNom
     FROM animal 
-    JOIN espece ON animal.especeID = espece.id
-    /*ORDER BY espece.nom, animal.nom*/
+    INNER JOIN espece ON animal.especeID = espece.id
+    ORDER BY espece.nom, animal.nom
 """)
-    suspend fun getAnimauxParEspece(): Flow<List<AnimalAvecEspece>>
+    fun getAnimauxParEspece(): Flow<List<AnimalAvecEspece>>
 }
 
