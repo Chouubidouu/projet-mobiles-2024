@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 @Composable
-fun AddAnimalScreen(viewModel: AnimalViewModel, navController: NavController) {
+fun AddAnimalScreen(viewModel: AnimalViewModel = viewModel(), navController: NavController) {
     var nom by remember { mutableStateOf("") }
     var espece by remember { mutableStateOf("") }
     var especePerso by remember { mutableStateOf("") }
@@ -182,7 +182,7 @@ fun AddAnimalScreen(viewModel: AnimalViewModel, navController: NavController) {
                             especeID = especeId,
                             genre = genre
                         )
-                        viewModel.ajouter(newAnimal)
+                        viewModel.ajouter(newAnimal, especeNom)
 
                         // Réinitialisation des champs
                         nom = ""
@@ -198,3 +198,4 @@ fun AddAnimalScreen(viewModel: AnimalViewModel, navController: NavController) {
         }
     }
 }
+

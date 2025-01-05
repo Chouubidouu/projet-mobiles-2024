@@ -40,6 +40,10 @@ interface AnimalDao {
     @Query("SELECT espece.nom FROM animal INNER JOIN espece ON animal.especeID = espece.id WHERE animal.id = :animalId")
     suspend fun getEspeceNomForAnimal(animalId: Int): String
 
+    // trouve l’ID de l’espèce associée à un animal
+    @Query("SELECT especeID FROM animal WHERE id = :animalId LIMIT 1")
+    suspend fun getEspeceIdForAnimal(animalId: Int): Int
+
     // les animaux associer a cette espece
     @Query("""
         SELECT espece.nom AS especeNom, espece.id AS especeId, animal.id AS animalId, animal.nom AS animalNom
@@ -47,9 +51,6 @@ interface AnimalDao {
         JOIN espece ON animal.especeID = espece.id
     """)
     fun getAnimalsWithSpecies(): Flow<List<AnimalAvecEspece>>
-
-    @Query("SELECT especeID FROM animal WHERE id = :animalId LIMIT 1")
-    suspend fun getEspeceIdForAnimal(animalId: Int): Int
 
     @Query("SELECT * FROM espece WHERE nom = :nom LIMIT 1")
     suspend fun getEspeceByName(nom: String): Espece?
@@ -64,5 +65,13 @@ interface AnimalDao {
     ORDER BY espece.nom, animal.nom
 """)
     fun getAnimauxParEspece(): Flow<List<AnimalAvecEspece>>
+
+    @Query("""
+    SELECT activite.* 
+    FROM activite
+    INNER JOIN assocEspeceActivite ON activite.id = assocEspeceActivite.ActiviteId
+    WHERE assocEspeceActivite.EspeceId = :especeId
+""")
+    suspend fun getActivitiesForEspece(especeId: Int): List<Activite>
 }
 

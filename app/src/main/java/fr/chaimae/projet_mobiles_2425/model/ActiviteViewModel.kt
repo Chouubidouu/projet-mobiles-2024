@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fr.chaimae.projet_mobiles_2425.data.Activite
 import fr.chaimae.projet_mobiles_2425.data.ActiviteBD
+import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
 import fr.chaimae.projet_mobiles_2425.data.AssocEspeceActivite
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ class ActiviteViewModel(application: Application) : AndroidViewModel(application
 
 
     val allActivites: Flow<List<Activite>> = dao.getAllActivite()
+    val allAssocEspeceActivite: Flow<List<AssocEspeceActivite>> = dao.getAllAssocEspeceActivite()
 
     fun ajouterActivite(activite: Activite) {
         viewModelScope.launch {
@@ -25,6 +27,14 @@ class ActiviteViewModel(application: Application) : AndroidViewModel(application
                 Log.e("ActiviteViewModel", "Erreur lors de l'ajout : ${e.message}")
             }
         }
+    }
+
+    suspend fun getActiviteById(id: Int): Activite? {
+        return dao.getActiviteById(id)
+    }
+
+    suspend fun getAnimalsForActivite(activiteId: Int): List<AnimalAvecEspece> {
+        return dao.getAnimalsForActivite(activiteId)
     }
 
     fun supprimerActivite(activite: Activite) = viewModelScope.launch {

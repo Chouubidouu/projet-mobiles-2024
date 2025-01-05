@@ -3,6 +3,7 @@ package fr.chaimae.projet_mobiles_2425
 import fr.chaimae.projet_mobiles_2425.AddAnimalScreen
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -39,12 +40,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.google.firebase.events.Event
 import fr.chaimae.projet_mobiles_2425.data.Activite
 import fr.chaimae.projet_mobiles_2425.data.Animal
+import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
 import fr.chaimae.projet_mobiles_2425.data.AnimalDao
 import fr.chaimae.projet_mobiles_2425.model.ActiviteViewModel
 import fr.chaimae.projet_mobiles_2425.model.AnimalViewModel
@@ -56,24 +60,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             Projet_mobiles_2425Theme {
-                val viewModel: AnimalViewModel = viewModel()
-                MainApp(viewModel)
+                MainApp()
             }
         }
     }
 }
 // récupérer la fonction de la clase activite pour pouvoir ajouter des evenements
-
-
-@Composable
-fun AppScreens(activiteScreen : Acctivite) {
-    activiteScreen.AddEvenements()
-}
+val activiteScreen = Acctivite()
 
 @Composable
-fun MainApp(viewModel: AnimalViewModel) {
+fun MainApp(
+    AnimalviewModel: AnimalViewModel = viewModel(),
+    ActiviteviewModel: ActiviteViewModel = viewModel()
+) {
     val navController = rememberNavController()
-    val activiteScreen = Acctivite()
     Scaffold(
         topBar = { AppTopBar() },
         bottomBar = { AppBottomBar(navController) }
@@ -83,12 +83,43 @@ fun MainApp(viewModel: AnimalViewModel) {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { HomeScreen(viewModel,navController = navController) }
-            composable("add_animal") { AddAnimalScreen(viewModel,navController = navController) }
-            composable("events") { AppScreens(activiteScreen) }
-            composable("description/{animalId}") { backStackEntry ->
-                val animalId = backStackEntry.arguments?.getString("animalId")?.toInt()
-                DescriptionScreen(viewModel, id = animalId)
+            composable("home") {
+                HomeScreen(navController = navController)
+            }
+            composable("add_animal") {
+                AddAnimalScreen(navController = navController)
+            }
+            composable("events") {
+                activiteScreen.AddEvenements(
+                    viewModel = ActiviteviewModel,
+                    navController = navController // Passer le même NavController
+                )
+            }
+            composable(
+                route = "description/{animalId}",
+                arguments = listOf(navArgument("animalId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val animalId = backStackEntry.arguments?.getInt("animalId")
+                if (animalId != null) {
+                    DescriptionScreen(AnimalviewModel, id = animalId)
+                } else {
+                    Log.e("MainApp", "animalId is null in description/{animalId}")
+                }
+            }
+            composable(
+                route = "evenementComplet/{eventId}",
+                arguments = listOf(navArgument("eventId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val eventId = backStackEntry.arguments?.getInt("eventId")
+                if (eventId != null) {
+                    EventDescription(
+                        ActiviteviewModel,
+                        AnimalviewModel,
+                        id = eventId
+                    )
+                } else {
+                    Log.e("MainApp", "eventId is null in evenementComplet/{eventId}")
+                }
             }
         }
     }
@@ -137,7 +168,7 @@ fun AppBottomBar(navController: NavHostController) {
 }
 
 @Composable
-fun HomeScreen(viewModel: AnimalViewModel, navController: NavHostController) {
+fun HomeScreen(viewModel: AnimalViewModel = viewModel(), navController: NavHostController) {
     val animals by viewModel.allAnimal.collectAsState(initial = emptyList()) // Flow des animaux
     var demandeSupprimer by remember { mutableStateOf(false) }
     var animalASupprimer by remember { mutableStateOf<Animal>(Animal(nom = "", date = "", especeID = 0, genre = ""/*, imageUrl = null*/)) }
@@ -217,12 +248,19 @@ fun HomeScreen(viewModel: AnimalViewModel, navController: NavHostController) {
             }
         }
         */
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn {
-                items(animals) { animal ->
-                    Column(
+
+        LazyColumn {
+            items(animals) { animal ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .background(Color.Transparent),
+                    verticalAlignment = Alignment.CenterVertically // Alignement vertical des éléments
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .weight(1f) // Permet à cet élément de prendre tout l'espace disponible à gauche
                             .padding(8.dp)
                             .background(Color.Transparent)
                             .clickable {
@@ -233,28 +271,26 @@ fun HomeScreen(viewModel: AnimalViewModel, navController: NavHostController) {
                             animal = animal,
                             dao = dao,
                         )
-                        Spacer(modifier = Modifier.height(8.dp)) // Espace entre les éléments
+                    }
 
-                        IconButton(
-                            onClick = {
-                                animalASupprimer = animal
-                                demandeSupprimer = true
-                            },
-                            modifier = Modifier.align(Alignment.End) // Aligner l'icône à droite
-                                .padding(end = 8.dp) // Espacement autour de l'icône
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Supprimer",
-                                tint = Color.Red
-                            )
-                        }
+                    // Bouton de suppression aligné à droite
+                    IconButton(
+                        onClick = {
+                            animalASupprimer = animal
+                            demandeSupprimer = true
+                        },
+                        modifier = Modifier.padding(end = 8.dp) // Ajoute une marge à droite
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Supprimer",
+                            tint = Color.Red
+                        )
                     }
                 }
             }
         }
     }
-
     Box(modifier = Modifier.fillMaxSize()) {
         FloatingActionButton(
             onClick = { parametreAppli() }, // Navigation vers la page des paramètres
@@ -409,27 +445,4 @@ fun ActiviteItem2(activite: Activite, modifier: Modifier = Modifier) {
     }
 }
 
-//fonction pour rendre l'affichage plus beau (crée un carré autour de chaque animal ou activité)
-@Composable
-fun FonctionCarré() {
-    Card(
-        modifier = Modifier
-            .size(150.dp) // Dimensions du carré
-            .padding(8.dp), // Espacement externe
-        shape = RoundedCornerShape(8.dp), // Coins arrondis
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp) // Ombres
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White),
-            contentAlignment = Alignment.Center // Centrer le contenu
-        ) {
-            Text(
-                text = "Description ici",
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
+

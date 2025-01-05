@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.chaimae.projet_mobiles_2425.data.Activite
 import fr.chaimae.projet_mobiles_2425.data.Animal
 import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
 import fr.chaimae.projet_mobiles_2425.data.Espece
@@ -24,30 +25,43 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            val especesExistantes = dao.getAllEspeces().first()
+            try {
+                val especesParDefaut = listOf("Chat", "Chien", "Hamster", "Poisson")
+                val especesExistantes = dao.getAllEspeces().first()
 
-            // Supprimez les doublons s'il y en a
-            val especesUniques = especesExistantes.distinctBy { it.nom }
-            if (especesExistantes.size != especesUniques.size) {
-                dao.deleteAllEspeces() // Supprime toutes les espèces
-                especesUniques.forEach { dao.insertEspece(it) } // Réinsère les espèces uniques
-            }
-            // Ajoute les espèces par défaut manquantes
-            val especesParDefaut = listOf("Chat", "Chien", "Hamster", "Poisson")
-            especesParDefaut.forEach { especeNom ->
-                if (especesUniques.none { it.nom == especeNom }) {
-                    dao.insertEspece(Espece(nom = especeNom))
+                especesParDefaut.forEach { especeNom ->
+                    if (especesExistantes.none { it.nom == especeNom }) {
+                        dao.insertEspece(Espece(nom = especeNom))
+                        Log.d("AnimalViewModel", "Espèce ajoutée : $especeNom")
+                    }
                 }
+            } catch (e: Exception) {
+                Log.e("AnimalViewModel", "Erreur lors de l'initialisation des espèces : ${e.message}")
             }
         }
     }
 
-    fun ajouter(animal: Animal) {
-        viewModelScope.launch {
+    fun ajouter(animal: Animal, especeNom: String) {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
-                dao.insert(animal)
+                // Vérifiez si l'espèce existe déjà
+                val especeExistante = dao.getEspeceByName(especeNom)
+
+                // Récupérez ou insérez l'espèce
+                val especeId = if (especeExistante != null) {
+                    especeExistante.id
+                } else {
+                    val nouvelleEspece = Espece(nom = especeNom)
+                    dao.insertEspece(nouvelleEspece).toInt()
+                }
+
+                // Ajoutez l'animal avec le bon especeID
+                val nouvelAnimal = animal.copy(especeID = especeId)
+                dao.insert(nouvelAnimal)
+
+                Log.d("AnimalViewModel", "Animal ajouté avec succès : ${nouvelAnimal.nom}, especeID=${nouvelAnimal.especeID}")
             } catch (e: Exception) {
-                Log.e("AnimalViewModel", "Erreur lors de l'ajout : ${e.message}")
+                Log.e("AnimalViewModel", "Erreur lors de l'ajout de l'animal et de l'espèce : ${e.message}")
             }
         }
     }
@@ -70,13 +84,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun getOrInsertEspece(nomEspece: String): Int {
         val especeExistante = dao.getEspeceByName(nomEspece)
-        return if (especeExistante != null) {
-            especeExistante.id
-        } else {
-            val nouvelleEspece = Espece(nom = nomEspece)
-            val id = dao.insertEspece(nouvelleEspece).toInt()
-            id
-        }
+        return especeExistante?.id ?: dao.insertEspece(Espece(nom = nomEspece)).toInt()
     }
 
     suspend fun getEspeceNomForAnimal(animalId: Int): String {
@@ -88,9 +96,28 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun getAnimauxParEspece(): Flow<Map<String, List<AnimalAvecEspece>>> {
-        return dao.getAnimauxParEspece()
-            .map { animauxParEspece ->
-                animauxParEspece.groupBy { it.especeNom } // Grouper par nom d'espèce
+        return dao.getAnimauxParEspece().map { animauxParEspece ->
+            animauxParEspece.groupBy { it.especeNom } // Grouper par nom d'espèce
+        }
+    }
+
+    fun getActivitiesForAnimal(animalId: Int, onResult: (List<Activite>) -> Unit) {
+        viewModelScope.launch {
+            try {
+                // Récupérer l'animal par son ID
+                val animal = dao.getAnimalById(animalId)
+                if (animal != null) {
+                    // Récupérer les activités liées à l'espèce de cet animal
+                    val activities = dao.getActivitiesForEspece(animal.especeID)
+                    onResult(activities)
+                } else {
+                    Log.e("AnimalViewModel", "Animal introuvable pour l'ID $animalId")
+                    onResult(emptyList())
+                }
+            } catch (e: Exception) {
+                Log.e("AnimalViewModel", "Erreur lors de la récupération des activités : ${e.message}")
+                onResult(emptyList())
             }
+        }
     }
 }

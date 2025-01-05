@@ -1,6 +1,6 @@
 package fr.chaimae.projet_mobiles_2425
-
 import android.annotation.SuppressLint
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,6 +38,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
@@ -47,14 +49,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import fr.chaimae.projet_mobiles_2425.data.AnimalAvecEspece
 import kotlinx.coroutines.launch
 
-class Acctivite(){
+class Acctivite() {
 
 
     @Composable
@@ -63,7 +67,11 @@ class Acctivite(){
         onAnimalsSelected: (List<AnimalAvecEspece>) -> Unit
     ) {
         val coroutineScope = rememberCoroutineScope()
-        var especesWithAnimals by remember { mutableStateOf<Map<String, List<AnimalAvecEspece>>>(emptyMap()) }
+        var especesWithAnimals by remember {
+            mutableStateOf<Map<String, List<AnimalAvecEspece>>>(
+                emptyMap()
+            )
+        }
         var selectedAnimals by remember { mutableStateOf<List<AnimalAvecEspece>>(emptyList()) }
         var expandedMenu by remember { mutableStateOf(false) }
 
@@ -161,9 +169,11 @@ class Acctivite(){
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(modifier = Modifier
-                .fillMaxWidth() // La Box occupe toute la largeur de l'écran
-                .height(120.dp) ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth() // La Box occupe toute la largeur de l'écran
+                    .height(120.dp)
+            ) {
                 OutlinedTextField(
                     value = titre,
                     onValueChange = { titre = it },
@@ -210,7 +220,8 @@ class Acctivite(){
                                 },
                                 calendar.get(Calendar.HOUR_OF_DAY),
                                 calendar.get(Calendar.MINUTE),
-                                true).show() // Format 24h
+                                true
+                            ).show() // Format 24h
                         },
                         annee, mois, jour
                     ).show()
@@ -243,7 +254,8 @@ class Acctivite(){
                                 },
                                 calendar2.get(Calendar.HOUR_OF_DAY),
                                 calendar2.get(Calendar.MINUTE),
-                                true).show() // Format 24h
+                                true
+                            ).show() // Format 24h
                         },
                         annee2, mois2, jour2
                     ).show()
@@ -270,10 +282,19 @@ class Acctivite(){
 
             Button(
                 onClick = {
-                    if (dateDebut > dateFin && heureDebut > heureFin){
-                        Toast.makeText(context, "Erreur dates début et fin", Toast.LENGTH_SHORT).show()
-                    }
-                    else if (titre.isNotEmpty() && dateDebut.isNotEmpty() && dateFin.isNotEmpty() && lieu.isNotEmpty() ) {
+                    if (dateDebut > dateFin) {
+                        Toast.makeText(
+                            context,
+                            "Erreur : La date de début ne peut pas être après la date de fin.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else if (dateDebut == dateFin && heureDebut >= heureFin) {
+                        Toast.makeText(
+                            context,
+                            "Erreur : L'heure de début doit être avant l'heure de fin si l'activité est le même jour.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else if (titre.isNotEmpty() && dateDebut.isNotEmpty() && dateFin.isNotEmpty() && lieu.isNotEmpty()) {
                         val nouvelleActivite = Activite(
                             titre = titre,
                             dateDebut = dateDebut,
@@ -282,11 +303,13 @@ class Acctivite(){
                         )
                         coroutineScope.launch {
                             // Ajouter l'activité et récupérer son ID
-                            val activiteId = viewModel.ajouterActiviteEtRetournerId(nouvelleActivite)
+                            val activiteId =
+                                viewModel.ajouterActiviteEtRetournerId(nouvelleActivite)
 
                             // Associer les espèces des animaux sélectionnés à l'activité
                             selectionAnimaux.forEach { animal ->
-                                val especeId = animalViewModel.getEspeceIdForAnimal(animal.animalId) // Rechercher especeID
+                                val especeId =
+                                    animalViewModel.getEspeceIdForAnimal(animal.animalId) // Rechercher especeID
 
                                 viewModel.ajouterAssocEspeceActivite(
                                     especeId = especeId, // Utiliser l'ID de l'espèce
@@ -294,7 +317,11 @@ class Acctivite(){
                                 )
                             }
 
-                            Toast.makeText(context, "Activité ajouté avec succès", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "Activité ajouté avec succès",
+                                Toast.LENGTH_SHORT
+                            ).show()
                             // Réinitialisation des champs après soumission
                             titre = ""
                             dateDebut = ""
@@ -302,7 +329,11 @@ class Acctivite(){
                             lieu = ""
                         }
                     } else {
-                        Toast.makeText(context, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            "Veuillez remplir tous les champs",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 },
             ) {
@@ -312,11 +343,29 @@ class Acctivite(){
     }
 
     @Composable
-    fun AddEvenements(viewModel: ActiviteViewModel = viewModel()) {
+    fun AddEvenements(
+        viewModel: ActiviteViewModel = viewModel(), // ViewModel pour gérer les données des activités
+        navController: NavHostController // NavController pour la navigation
+    ) {
+        // État pour gérer l'activité sélectionnée pour suppression
+        var activeASupprimer by remember {
+            mutableStateOf(
+                Activite(
+                    titre = "",
+                    dateDebut = "",
+                    dateFin = "",
+                    lieu = ""
+                )
+            )
+        }
 
-        var activeASupprimer by remember { mutableStateOf<Activite>(Activite(titre = "", dateDebut = "", dateFin = "", lieu = "")) }
-        val lesActivites by viewModel.allActivites.collectAsState(initial = emptyList()) // Flow des activites
+        // Collecte des activités depuis le ViewModel
+        val lesActivites by viewModel.allActivites.collectAsState(initial = emptyList())
+
+        // État pour ouvrir ou fermer le formulaire d'ajout d'activité
         var ouvrirActivite by remember { mutableStateOf(false) }
+
+        // État pour afficher ou non la boîte de dialogue de suppression
         var demandeSupprimer by remember { mutableStateOf(false) }
 
         Column(
@@ -324,6 +373,7 @@ class Acctivite(){
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
+            // Titre principal
             Text(
                 text = "Calendrier",
                 style = MaterialTheme.typography.headlineMedium,
@@ -331,34 +381,50 @@ class Acctivite(){
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
             )
-            // Section supérieure : Formulaire ou bouton pour ajouter une activité
+
+            // Section supérieure : Formulaire pour ajouter une activité
             if (ouvrirActivite) {
-                ajouterEvents(viewModel = viewModel)
-
-                Spacer(modifier = Modifier.height(16.dp)) // Espacement entre le formulaire et le bouton
-
+                ajouterEvents(viewModel = viewModel) // Appel au formulaire d'ajout
+                Spacer(modifier = Modifier.height(16.dp)) // Espacement
             }
-            Spacer(modifier = Modifier.height(16.dp)) // Espacement entre les sections
-            // Section inférieure : Liste des activités
-            Box(modifier = Modifier.fillMaxWidth()){
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp)
-                ) {
-                    items(lesActivites) { event ->
-                        ActiviteItem(activite = event)
-                        ActiviteItem2(activite = event)
-                        Spacer(modifier = Modifier.height(16.dp)) // Ajoute un espace de 16dp entre les deux
 
+            Spacer(modifier = Modifier.height(16.dp)) // Espacement entre les sections
+
+            // Section inférieure : Liste des activités
+            LazyColumn {
+                items(lesActivites) { event ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .background(Color.Transparent),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Contenu de l'activité cliquable pour naviguer vers sa description
+                        Column(
+                            modifier = Modifier
+                                .weight(1f) // Prend tout l'espace disponible à gauche
+                                .clickable {
+                                    if (event.id != null) {
+                                        // Navigation vers la description en passant l'ID de l'activité
+                                        navController.navigate("evenementComplet/${event.id}")
+                                    } else {
+                                        // Gestion du cas où l'ID est nul
+                                        Log.e("AddEvenements", "L'ID de l'activité est null")
+                                    }
+                                }
+                        ) {
+                            ActiviteItem(activite = event) // Affichage de l'activité
+                            ActiviteItem2(activite = event) // Deuxième style d'affichage
+                        }
+
+                        // Icône de suppression alignée à droite
                         IconButton(
                             onClick = {
-                                activeASupprimer = event
-                                demandeSupprimer = true
-                            },
-                            modifier = Modifier.padding(start = 110.dp)
+                                activeASupprimer = event // Définir l'activité à supprimer
+                                demandeSupprimer = true // Ouvrir la boîte de dialogue
+                            }
                         ) {
-
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Supprimer",
@@ -370,13 +436,14 @@ class Acctivite(){
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()){
+        // Bouton flottant pour ouvrir le formulaire d'ajout d'une activité
+        Box(modifier = Modifier.fillMaxSize()) {
             FloatingActionButton(
-                onClick = { ouvrirActivite = true }, // Ouvrir le formulaire d'ajout
+                onClick = { ouvrirActivite = true }, // Affiche le formulaire
                 containerColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd) // Positionner en bas à gauche
-                    .padding(16.dp) // Ajouter une marge par rapport au bord
+                    .align(Alignment.BottomEnd) // Position en bas à droite
+                    .padding(16.dp) // Marges
             ) {
                 Icon(
                     imageVector = Icons.Default.Add, // Icône +
@@ -386,17 +453,17 @@ class Acctivite(){
             }
         }
 
-        // Afficher la boîte de dialogue de confirmation si demandé
+        // Boîte de dialogue pour confirmer la suppression
         if (demandeSupprimer) {
             AlertDialog(
-                onDismissRequest = { demandeSupprimer = false }, // Fermer la boîte
+                onDismissRequest = { demandeSupprimer = false }, // Ferme la boîte
                 title = { Text("Confirmer la suppression") },
                 text = {
                     Text("Êtes-vous sûr de vouloir supprimer l'activité : '${activeASupprimer.titre}' ?")
                 },
                 confirmButton = {
                     Button(onClick = {
-                        viewModel.supprimerActivite(activeASupprimer) // Supprime l'animal
+                        viewModel.supprimerActivite(activeASupprimer) // Supprime l'activité
                         demandeSupprimer = false // Ferme la boîte
                     }) {
                         Text("Supprimer")
@@ -413,3 +480,114 @@ class Acctivite(){
         }
     }
 }
+
+@Composable
+fun EventDescription(viewModel: ActiviteViewModel, animalViewModel: AnimalViewModel, id: Int?) {
+    var activite by remember { mutableStateOf<Activite?>(null) }
+    var animauxAssocies by remember { mutableStateOf<List<AnimalAvecEspece>>(emptyList()) }
+
+    // Charger l'activité et les animaux associés
+    LaunchedEffect(id) {
+        if (id != null) {
+            val loadedActivite = viewModel.getActiviteById(id)
+            activite = loadedActivite
+
+            if (loadedActivite != null) {
+                animauxAssocies = viewModel.getAnimalsForActivite(loadedActivite.id)
+            }
+        }
+    }
+
+    // Structure principale
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        // Afficher le titre et la période de l'activité
+        activite?.let {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                elevation = CardDefaults.cardElevation(8.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .fillMaxWidth()
+                ) {
+                    Text(
+                        text = it.titre,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    Text(
+                        text = "${it.dateDebut} - ${it.dateFin}",
+                        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    Text(
+                        text = "Lieu : ${it.lieu.ifEmpty { "Non spécifié" }}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+            }
+        } ?: Text("Chargement des détails de l'activité...")
+        Spacer(modifier = Modifier.height(44.dp))
+        // Animaux associés
+        Text(
+            text = "Animaux associés :",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        if (animauxAssocies.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Aucun animal associé à cette activité.",
+                    style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
+                )
+            }
+        } else {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(animauxAssocies) { animal ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        elevation = CardDefaults.cardElevation(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = animal.animalNom,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                                Text(
+                                    text = "Espèce : ${animal.especeNom}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

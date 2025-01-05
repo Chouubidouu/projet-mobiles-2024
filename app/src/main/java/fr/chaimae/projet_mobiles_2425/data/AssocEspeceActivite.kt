@@ -13,15 +13,16 @@ import androidx.room.PrimaryKey
             entity = Activite::class,
             parentColumns = ["id"],
             childColumns = ["ActiviteId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE // Supprime les associations si l'activité est supprimée
         ),
         ForeignKey(
             entity = Espece::class,
             parentColumns = ["id"],
             childColumns = ["EspeceId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE // Supprime les associations si l'espèce est supprimée
         )
-    ]
+    ],
+    indices = [Index(value = ["ActiviteId"]), Index(value = ["EspeceId"])]
 )
 
 data class AssocEspeceActivite (
